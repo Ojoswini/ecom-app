@@ -4,6 +4,7 @@ const path = require('path');
 const TerserPlugin = require('terser-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
 const WebpackPwaManifest = require('webpack-pwa-manifest');
 const OptimizeCssAssetsPlugin = require('optimize-css-assets-webpack-plugin');
 const webpackMerge = require('webpack-merge');
@@ -13,6 +14,7 @@ const common = require('./webpack.common');
 const CURRENT_WORKING_DIR = process.cwd();
 const NODE_ENV = process.env.NODE_ENV;
 const API_URL = process.env.API_URL;
+const ANALYZE = process.env.ANALYZE === 'true' || process.env.ANALYZE === '1';
 
 const config = {
   mode: 'production',
@@ -167,7 +169,18 @@ const config = {
         preset: ['default', { discardComments: { removeAll: true } }]
       },
       canPrint: true
-    })
+    }),
+    ...(ANALYZE
+      ? [
+          new BundleAnalyzerPlugin({
+            analyzerMode: 'static',
+            openAnalyzer: false,
+            reportFilename: 'bundle-report.html',
+            generateStatsFile: true,
+            statsFilename: 'stats.json'
+          })
+        ]
+      : [])
   ]
 };
 
